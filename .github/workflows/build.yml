@@ -44,6 +44,7 @@ jobs:
           Copy-Item "template/OAR - RC Flexural Design.xlsx"   "dist/OAR - RC Flexural Design.xlsx"
           Copy-Item "template/OAR - RC Column Design.xlsx"     "dist/OAR - RC Column Design.xlsx"
           Copy-Item "template/OAR - Tilt Panel Design.xlsx"    "dist/OAR - Tilt Panel Design.xlsx"
+          Copy-Item "template/OAR - Pool Shell Design.xlsx"    "dist/OAR - Pool Shell Design.xlsx"
           Copy-Item "deploy/Install-OARConcrete.ps1"              "dist/"
           Copy-Item "deploy/Install-OARConcrete.cmd"              "dist/"
           Copy-Item "CHANGELOG.md"                             "dist/"
@@ -74,6 +75,7 @@ jobs:
           Copy-Item "dist/OAR - RC Flexural Design.xlsx" "$root/Calc Templates/"
           Copy-Item "dist/OAR - RC Column Design.xlsx" "$root/Calc Templates/"
           Copy-Item "dist/OAR - Tilt Panel Design.xlsx" "$root/Calc Templates/"
+          Copy-Item "dist/OAR - Pool Shell Design.xlsx" "$root/Calc Templates/"
           Compress-Archive -Path "$root/*" -DestinationPath "dist/OAR-Concrete-v$env:VERSION.zip" -Force
 
       - uses: actions/upload-artifact@v4

@@ -14,8 +14,8 @@ biaxial bending): see *Groundwork for the column sheet* below.
 | `src/OAR.Concrete.Core` | Section engine (F#, netstandard2.0). No Excel code. |
 | `src/OAR.Concrete.Excel` | Excel-DNA add-in (net48): converts sheet ranges to the engine and back. One .xll per bitness. |
 | `tests/OAR.Concrete.Tests` | Benchmark tests (plain console runner): closed-form cases, `tools/reference_check.py`, Brent's pile script. |
-| `tools/` | `reference_check.py` – independent scipy re-implementation used to produce benchmark values; `Circular_Pile_AS3600.py` – Brent's original pile script (curvilinear benchmark); `check_panel_template.py` – LibreOffice check of the tilt panel sheet. |
-| `template/` | `OAR - RC Flexural Design.xlsx`, `OAR - RC Column Design.xlsx` and `OAR - Tilt Panel Design.xlsx`, with the scripts that build them (`build_template.py`, `build_column_template.py`, `build_panel_template.py`, shared style in `oar_style.py`). |
+| `tools/` | `reference_check.py` – independent scipy re-implementation used to produce benchmark values; `Circular_Pile_AS3600.py` – Brent's original pile script (curvilinear benchmark); `check_panel_template.py` / `check_pool_template.py` – LibreOffice checks of the tilt panel and pool shell sheets. |
+| `template/` | `OAR - RC Flexural Design.xlsx`, `OAR - RC Column Design.xlsx`, `OAR - Tilt Panel Design.xlsx` and `OAR - Pool Shell Design.xlsx`, with the scripts that build them (`build_template.py`, `build_column_template.py`, `build_panel_template.py`, `build_pool_template.py`, shared style in `oar_style.py`). |
 | `deploy/` | `Install-OARConcrete.cmd/.ps1` – old installer, now only forwards to the OAR Loader's installer (`..\OAR Loader\Install-OARAddins.cmd`). |
 
 ## How the engine works (in plain terms)
@@ -132,6 +132,29 @@ Example tabs (illustrative results): P1 180 panel, central N12-200 / N12-250, un
 opening, N12-200 + 2N16 extra on the inside face. `python tools/check_panel_template.py` confirms every case
 against an independent calc (needs LibreOffice).
 
+### The pool shell calc tab (OAR - Pool Shell Design.xlsx)
+
+Replaces the old LO&A *Pool Design.xlsm* (AS 2783-1992, `ULTCAPACITY_SLAB` / `CRACKEDSTRESS_SLAB`). One tab per pool
+wall, per metre, cantilevered from the floor at he = Hmax − R/2; bar depths are measured from the water face.
+
+- **Case A – pool full, no soil**: water to he − freeboard (+ cantilever walkway), water face in tension (`"Hogging"`).
+- **Case B – backfilled, pool empty**: earth pressure K γ, groundwater (submerged soil + water), surcharge
+  (+ walkway), soil face in tension (`"Sagging"`).
+- **Walkway** outward or inward; its G takes the adverse (1.2) or favourable (0.9) factor by the sign of its moment
+  in each case, its Q counts only where adverse. All load factors (ULS γ and SLS ψ) are inputs; defaults as the old
+  sheet (1.5 on Case B, 1.2 water, unfactored SLS).
+- **Reinforcement**: vertical bars on each face (None = single layer), horizontal bars with each vertical layer, covers
+  to the outermost bar, horizontal bars outside the verticals Yes / No.
+- **ULS**: `ULT` both cases, φ from Table 2.2.2, Class L option. **SLS**: `CRACKED` σst at the working moment against a
+  limit from the water exposure (Pool Data tab: Normal 130 / Aggressive 100 MPa), with an override for each case.
+- **Detailing**: AS 2783 Table 2 minimum ratios and spacing, AS 2783 scope (area ≤ 100 m², L ≤ 16.7 m).
+- **Information**: AS 3600 Cl 8.1.6.1 minimum strength, not counted in the max utilisation.
+- Not covered: shear, floor slab and junction, flotation / hydrostatic relief, wind, compaction loads, two-way action.
+
+Example tab W1 is the old sheet's 13 Swagman job: M* 12.66 / 11.62 kNm (as the old sheet), φMuo 16.75 / 13.01 kNm,
+σst 141 / 133 MPa vs 130 – FAIL on SLS. `python tools/check_pool_template.py` checks it against an independent calc
+(needs LibreOffice).
+
 ## Checking the template in Excel
 
 With the add-in loaded the example tabs should read:
@@ -170,6 +193,8 @@ Key values (engine = `tools/reference_check.py` to 4 figures): S1 Muo 32.73 / 56
   uses the net area (slightly conservative, about 1 % on Nuo at 2 % steel).
 - **Tilt panels**: AS 3600 clause numbers for wall reinforcement (Cl 11.7.1–11.7.3) are as understood – confirm.
   Moments are taken as second order from the analysis; the sheet applies no magnifier.
+- **Pool shell**: AS 2783 Table 2 ratios and the 130 / 100 MPa bar stress limits are carried over from the old LO&A
+  sheet (Pool Data tab) – confirm against the current standard.
 - **φ0 for compression members**: Amdt 2 gives φ0 = 0.65 kφ; the column sheet takes φ0 as an input (default 0.60).
   Confirm the kφ value you want as the office default.
 - Not covered: shear, torsion, deflection, detailing.
