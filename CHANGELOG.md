@@ -3,6 +3,12 @@
 Each version that reaches `main` is built, tested and published automatically as a GitHub Release.
 The calc sheet shows the version it was calculated with (under the green title bar).
 
+## v0.8.3
+- New calc template **OAR - Pool Shell Design.xlsx** (replaces the old LO&A *Pool Design.xlsm*): pool wall per metre,
+  Case A pool full / no soil and Case B backfilled / empty, ULS by `ULT` and SLS cracked bar stress by `CRACKED` with a
+  bar stress limit override for each case, AS 2783 minimum reinforcement and scope checks. Shipped in the release
+  zip's Calc Templates folder. No engine changes.
+
 ## v0.8.2
 - Column graphics: M–N curves show **positive moments only** by default; tick *M–N both directions (±M)* for the full
   curve. Cases with −M are plotted at |M| as open markers tagged (−). For an unsymmetric section (e.g. a curved
